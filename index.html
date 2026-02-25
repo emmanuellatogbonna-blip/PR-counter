@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PR Submission Countdown</title>
+<style>
+  :root{
+    --bg:#fffafc;
+    --card:#ffffff;
+    --text:#1f2430;
+    --muted:#6b7280;
+    --accent:#ff4fa0;
+    --track:#f2f4f8;
+    --shadow:0 14px 40px rgba(0,0,0,0.10);
+    --radius:22px;
+  }
+  body{
+    margin:0;
+    min-height:100vh;
+    display:grid;
+    place-items:center;
+    background: radial-gradient(900px 500px at 20% 10%, rgba(255,79,160,.12), transparent 60%),
+                radial-gradient(900px 500px at 90% 90%, rgba(90,152,255,.10), transparent 55%),
+                var(--bg);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color:var(--text);
+  }
+  .card{
+    width:min(560px, 92vw);
+    background:rgba(255,255,255,.92);
+    border:1px solid rgba(40,55,90,.10);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:22px 22px 18px;
+    position:relative;
+    overflow:hidden;
+  }
+  .glow{
+    position:absolute; inset:-60px auto auto -60px;
+    width:180px; height:180px; border-radius:50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,79,160,.35), transparent 60%),
+                radial-gradient(circle at 70% 70%, rgba(90,152,255,.20), transparent 55%);
+    filter: blur(2px);
+  }
+  h1{
+    margin:0;
+    font-size:16px;
+    font-weight:800;
+    letter-spacing:.2px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .heart{
+    color:var(--accent);
+    display:inline-block;
+    animation: pop 1.8s ease-in-out infinite;
+    transform-origin:center;
+  }
+  @keyframes pop{
+    0%,100%{ transform:scale(1); filter:drop-shadow(0 0 0 rgba(255,79,160,0)); }
+    50%{ transform:scale(1.12); filter:drop-shadow(0 10px 14px rgba(255,79,160,.22)); }
+  }
+  .sub{
+    margin:6px 0 14px;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.35;
+  }
+  .numberRow{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin:8px 0 12px;
+  }
+  .number{
+    font-size:54px;
+    font-weight:900;
+    line-height:1;
+    color:var(--accent);
+  }
+  .days{
+    font-size:14px;
+    font-weight:800;
+    color:var(--muted);
+  }
+
+  .progressWrap{
+    background:var(--track);
+    border:1px solid rgba(40,55,90,.10);
+    border-radius:999px;
+    height:14px;
+    overflow:hidden;
+    position:relative;
+  }
+  .progressBar{
+    height:100%;
+    width:0%;
+    background: linear-gradient(90deg, rgba(255,79,160,.95), rgba(255,140,190,.95));
+    border-radius:999px;
+    transition: width 900ms cubic-bezier(.2,.9,.2,1);
+  }
+  .progressGlow{
+    position:absolute;
+    inset:-20px auto -20px auto;
+    width:60px;
+    background: rgba(255,255,255,.35);
+    filter: blur(8px);
+    transform: translateX(-80px);
+    opacity:.7;
+    pointer-events:none;
+  }
+  .progressWrap.shimmer .progressGlow{
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+  @keyframes shimmer{
+    0%{ transform: translateX(-80px); opacity:.25; }
+    45%{ opacity:.55; }
+    100%{ transform: translateX(620px); opacity:.25; }
+  }
+
+  .meta{
+    margin-top:10px;
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .badge{
+    padding:6px 10px;
+    border-radius:999px;
+    background: rgba(255,79,160,.10);
+    border:1px solid rgba(255,79,160,.20);
+    color:#b10055;
+    font-weight:800;
+    white-space:nowrap;
+  }
+  .verse{
+    margin-top:12px;
+    padding-top:10px;
+    border-top:1px dashed rgba(40,55,90,.14);
+    font-size:12px;
+    color:var(--muted);
+  }
+  .verse strong{
+    color:var(--text);
+  }
+
+  /* Celebration when it hits 0 */
+  .celebrate .number{
+    animation: tada 900ms ease-in-out 1;
+  }
+  @keyframes tada{
+    0%{ transform:scale(1); }
+    30%{ transform:scale(1.06) rotate(-1deg); }
+    60%{ transform:scale(1.08) rotate(1deg); }
+    100%{ transform:scale(1) rotate(0); }
+  }
+  .confetti{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    opacity:0;
+  }
+  .celebrate .confetti{
+    opacity:1;
+  }
+  .confetti i{
+    position:absolute;
+    top:-10px;
+    width:8px; height:14px;
+    border-radius:3px;
+    background: var(--accent);
+    animation: fall 1.2s ease-out forwards;
+  }
+  .confetti i:nth-child(2){ left:18%; transform:rotate(18deg); animation-delay:.05s; opacity:.9; }
+  .confetti i:nth-child(3){ left:35%; transform:rotate(-12deg); animation-delay:.1s; opacity:.75; }
+  .confetti i:nth-child(4){ left:52%; transform:rotate(10deg); animation-delay:.02s; opacity:.85; }
+  .confetti i:nth-child(5){ left:70%; transform:rotate(-20deg); animation-delay:.08s; opacity:.8; }
+  .confetti i:nth-child(6){ left:86%; transform:rotate(14deg); animation-delay:.12s; opacity:.7; }
+  .confetti i:nth-child(1){ left:6%; transform:rotate(-8deg); animation-delay:0s; opacity:.95; }
+  @keyframes fall{
+    0%{ transform: translateY(0) rotate(0deg); }
+    100%{ transform: translateY(340px) rotate(180deg); opacity:0; }
+  }
+</style>
+</head>
+
+<body>
+  <div class="card" id="card">
+    <div class="glow"></div>
+
+    <div class="confetti" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+
+    <h1>PR Submission Countdown <span class="heart">💌</span></h1>
+    <div class="sub" id="subtitle">Counting down to “one week early” ✨</div>
+
+    <div class="numberRow">
+      <div class="number" id="count">50</div>
+      <div class="days">days left</div>
+    </div>
+
+    <div class="progressWrap shimmer" id="progressWrap" aria-label="Progress to target date">
+      <div class="progressBar" id="progressBar"></div>
+      <div class="progressGlow"></div>
+    </div>
+
+    <div class="meta">
+      <div id="dates">Start: — • Target: —</div>
+      <div class="badge" id="badge">locked in ✨</div>
+    </div>
+
+    <div class="verse">
+      <strong>Isaiah 60:22</strong> — “At the right time, I, the LORD, will make it happen.”
+    </div>
+  </div>
+
+<script>
+  // ✅ SETTINGS
+  const TOTAL_DAYS = 50; // your “one week early” countdown length
+
+  // Helper: local midnight dates (prevents timezone weirdness)
+  function cleanDate(d){
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+  function addDays(d, n){
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  }
+  function dayDiff(a, b){
+    const ms = 24*60*60*1000;
+    return Math.round((cleanDate(b) - cleanDate(a)) / ms);
+  }
+  function pretty(d){
+    return d.toLocaleDateString(undefined, { year:"numeric", month:"short", day:"numeric" });
+  }
+
+  // Persist your start date so it DOESN’T reset every time you open Notion
+  const KEY = "prCounterStartDate_v1";
+  const today = cleanDate(new Date());
+
+  let startISO = localStorage.getItem(KEY);
+  if(!startISO){
+    startISO = today.toISOString().slice(0,10); // YYYY-MM-DD
+    localStorage.setItem(KEY, startISO);
+  }
+
+  const [sy, sm, sd] = startISO.split("-").map(Number);
+  const start = new Date(sy, sm-1, sd);
+  const target = addDays(start, TOTAL_DAYS);
+
+  const daysLeftRaw = dayDiff(today, target);
+  const daysLeft = Math.max(0, daysLeftRaw);
+
+  // Progress: 0% at start → 100% at target
+  const elapsed = Math.min(TOTAL_DAYS, Math.max(0, dayDiff(start, today)));
+  const pct = Math.round((elapsed / TOTAL_DAYS) * 100);
+
+  // Update UI
+  document.getElementById("count").textContent = daysLeft.toString();
+  document.getElementById("progressBar").style.width = pct + "%";
+  document.getElementById("dates").textContent = `Start: ${pretty(start)} • Target: ${pretty(target)}`;
+
+  const badge = document.getElementById("badge");
+  const subtitle = document.getElementById("subtitle");
+  const card = document.getElementById("card");
+
+  if(daysLeftRaw <= 0){
+    badge.textContent = "it’s time 🎉";
+    subtitle.textContent = "You’re here. Submit with God’s help ✨";
+    card.classList.add("celebrate");
+    document.getElementById("progressWrap").classList.remove("shimmer");
+  } else if(daysLeft <= 7){
+    badge.textContent = "final stretch 🕊️";
+    subtitle.textContent = "Soft pace. Strong finish.";
+  } else {
+    badge.textContent = "locked in ✨";
+  }
+
+  // OPTIONAL: Reset button (hidden). If you ever want to restart the 50 days:
+  // localStorage.removeItem(KEY); location.reload();
+</script>
+</body>
+</html>
